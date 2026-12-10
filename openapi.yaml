@@ -1,0 +1,365 @@
+openapi: 3.0.3
+info:
+  contact:
+    email: asd@test.com
+    name: Katalog API Team
+    url: https://example.com/katalog-api
+  description: "API zur Verwaltung des Artikelkatalogs (Anlegen, Lesen, Ändern und\
+    \ Löschen von Artikeln)."
+  title: Katalog API
+  version: 1.0.0
+  x-api-id: 6f1c2b7e-4a3d-4e8b-9c51-2d7f0a9e3b41
+  x-audience: company-internal
+servers:
+- url: http://localhost:50001
+- url: http://ocp4.de:50002
+- url: http://localhost:50010
+- url: http://ocp4.de:50011
+tags:
+- name: Shop
+- name: User
+- name: Ordermanagement
+paths:
+  /articles:
+    get:
+      description: Alle Artikel werden zurückgegeben
+      operationId: listArticles
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ArticleList"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Gebe alle Artikel zurück
+      tags:
+      - Shop
+    post:
+      description: "# Der Artikel\n\nEin **Artikel** wird angelegt.\n\nDieser besteht\
+        \ aus:\n  - id\n  - name\n  - preis\n\nBitte beachten, dass bei mein ArtikelRequest\
+        \ Objekt keine id\nmitgegeben werden muss.\n\nInline-style: \n![alt text](https://witechpedia.com/wp-content/uploads/2026/04/REST-API-Architecture-Diagram-1024x576.jpg\
+        \ \"Logo Title Text 1\")\n"
+      operationId: createArticle
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestArticle"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseArticle"
+          description: Created
+          headers:
+            Location:
+              description: URI des neuen Artikels
+              explode: false
+              schema:
+                example: http://ocp4.de:50002/api/articles/3fa85f64-5717-4562-b3fc-2c963f66afa6
+                format: uri
+                type: string
+              style: simple
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Ungültige Anfrage
+        "500":
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Interner Serverfehler
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Lege einen Artikel
+      tags:
+      - Shop
+  /articles/{id}:
+    delete:
+      description: Ein Artikel wird gelöscht
+      operationId: deleteArticle
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          description: Delete
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Lösche den Artikel
+      tags:
+      - Shop
+    get:
+      description: Ein spezifischer Artikel wird zurückgegeben
+      operationId: getArticle
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseArticle"
+          description: OK
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Gebe einen spezifischen Artikel zurück
+      tags:
+      - Shop
+    patch:
+      description: Mindestens ein Wert im Artikel wird geändert.
+      operationId: updateArticle
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatchArticle"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseArticle"
+          description: Change
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Ändere mindestens einen Wert im Artikel
+      tags:
+      - Shop
+    put:
+      description: Ein spezifischer Artikel wird geändert.
+      operationId: replaceArticle
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestArticle"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ResponseArticle"
+          description: Change
+        default:
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+          description: Unerwarteter Fehler
+      summary: Ändere einen spezifischen Artikel
+      tags:
+      - Shop
+components:
+  responses:
+    BadRequest:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: Ungültige Anfrage
+    InternalServerError:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: Interner Serverfehler
+    DefaultProblem:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: Unerwarteter Fehler
+  schemas:
+    Problem:
+      description: Fehlerobjekt nach RFC 9457
+      properties:
+        type:
+          default: about:blank
+          description: "URI, die die Fehlerart kennzeichnet"
+          example: https://example.org/problems/forbidden
+          format: uri
+          title: type
+          type: string
+        title:
+          description: "Kurze, gleichbleibende Beschreibung der Fehlerart"
+          example: Forbidden
+          title: title
+          type: string
+        status:
+          description: HTTP-Statuscode
+          example: 403
+          format: int32
+          maximum: 599
+          minimum: 100
+          title: status
+          type: integer
+        detail:
+          description: Erklärung genau dieses Fehlerfalls
+          example: Rolle 'admin' erforderlich.
+          title: detail
+          type: string
+        instance:
+          description: URI dieses konkreten Fehlervorkommens
+          example: /api/v1/articles/3fa85f64-5717-4562-b3fc-2c963f66afa6
+          format: uri-reference
+          title: instance
+          type: string
+      title: Problem
+      type: object
+    ArticleList:
+      description: Liste aller Artikel
+      example:
+        items:
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: Kirschen
+          price: 3.99
+        - id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          name: Kirschen
+          price: 3.99
+      properties:
+        items:
+          items:
+            $ref: "#/components/schemas/ResponseArticle"
+          title: items
+          type: array
+      required:
+      - items
+      title: ArticleList
+      type: object
+    RequestArticle:
+      example:
+        name: Kirschen
+        price: 3.99
+      properties:
+        name:
+          description: Dies ist der eindeutige Name des Artikels
+          example: Kirschen
+          maxLength: 100
+          minLength: 2
+          title: name
+          type: string
+        price:
+          description: Dies ist der Preis des Artikels
+          example: 3.99
+          format: float
+          maximum: 1000
+          minimum: 0
+          title: price
+          type: number
+      required:
+      - name
+      - price
+      title: RequestArticle
+      type: object
+    ResponseArticle:
+      example:
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        name: Kirschen
+        price: 3.99
+      properties:
+        id:
+          format: uuid
+          maxLength: 36
+          minLength: 36
+          title: id
+          type: string
+        name:
+          description: Dies ist der eindeutige Name des Artikels
+          example: Kirschen
+          maxLength: 100
+          minLength: 2
+          title: name
+          type: string
+        price:
+          description: Dies ist der Preis des Artikels
+          example: 3.99
+          format: float
+          maximum: 1000
+          minimum: 0
+          title: price
+          type: number
+      required:
+      - id
+      - name
+      - price
+      title: ResponseArticle
+      type: object
+    PatchArticle:
+      additionalProperties: false
+      description: Ändere mindestens ein Feld eines Artikels
+      example:
+        name: Kirschen
+        price: 3.99
+      minProperties: 1
+      properties:
+        name:
+          description: Dies ist der eindeutige Name des Artikels
+          example: Kirschen
+          maxLength: 100
+          minLength: 2
+          title: name
+          type: string
+        price:
+          description: Dies ist der Preis des Artikels
+          example: 3.99
+          format: float
+          maximum: 1000
+          minimum: 0
+          title: price
+          type: number
+      title: PatchArticle
+      type: object
